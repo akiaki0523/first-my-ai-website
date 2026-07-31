@@ -134,3 +134,48 @@ body {
   color: #ffffff;
   transform: translateY(-2px);
 }
+
+/* フォロー中のボタン */
+.btn-primary.is-following {
+    background: #ffffff;
+    color: #764ba2;
+    border: 2px solid #764ba2;
+    box-shadow: none;
+}
+
+/* 画面下に表示される通知 */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translate(-50%, 20px);
+
+    background: rgba(44, 62, 80, 0.95);
+    color: #ffffff;
+
+    padding: 12px 22px;
+    border-radius: 50px;
+
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* カードが傾く動きを滑らかにする */
+.profile-card {
+    will-change: transform;
+}
