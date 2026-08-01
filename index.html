@@ -2,37 +2,105 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>モダンなプロフィールカード</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>プロフィールAI</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <!-- deferを付けると、HTMLの読み込み後に実行されます -->
+  <script src="script.js" defer></script>
 </head>
-  <script src="script.js"></script>
+
 <body>
-  <div class="profile-card">
+  <main class="profile-card">
     <div class="card-header"></div>
+
     <div class="card-content">
       <div class="profile-image">
-        <!-- 実際の画像URLに置き換えてください -->
-        <img src="https://via.placeholder.com/120" alt="プロフィール画像">
+        <img
+          src="https://via.placeholder.com/120"
+          alt="プロフィール画像"
+        >
       </div>
-      <h2 class="name">山田 太郎</h2>
-      <p class="job-title">Webデザイナー / デベロッパー</p>
-      <p class="description">
-        HTMLとCSSを使って、シンプルで直感的なUIを作るのが得意です。モダンで洗練されたWebデザインを追求しています。
-      </p>
-      <div class="button-group">
-    <button id="followButton"
-            class="btn btn-primary"
-            aria-pressed="false">
-        フォローする
-    </button>
 
-    <button id="messageButton"
-            class="btn btn-outline">
-        メッセージ
-    </button>
-</div>
+      <h1 class="name">山田 太郎</h1>
+
+      <p class="job-title">
+        Webデザイナー / デベロッパー
+      </p>
+
+      <p class="description">
+        HTML、CSS、JavaScriptを勉強中です。
+        Gemini APIを使ったAI機能も試しています。
+      </p>
+
+      <div class="button-group">
+        <button
+          id="followButton"
+          class="btn btn-primary"
+          type="button"
+          aria-pressed="false"
+        >
+          フォローする
+        </button>
+
+        <button
+          id="messageButton"
+          class="btn btn-outline"
+          type="button"
+        >
+          AIに質問
+        </button>
+      </div>
+
+      <hr class="divider">
+
+      <section class="ai-section">
+        <h2 class="ai-title">Geminiに質問してみる</h2>
+
+        <p class="ai-help">
+          質問を入力すると、Geminiが回答します。
+        </p>
+
+        <label class="visually-hidden" for="aiInput">
+          Geminiへの質問
+        </label>
+
+        <textarea
+          id="aiInput"
+          class="ai-input"
+          rows="4"
+          maxlength="1000"
+          placeholder="例：JavaScriptとは何ですか？"
+        ></textarea>
+
+        <button
+          id="askButton"
+          class="btn btn-primary ai-button"
+          type="button"
+        >
+          Geminiに聞く
+        </button>
+
+        <p
+          id="aiStatus"
+          class="ai-status"
+          aria-live="polite"
+        ></p>
+
+        <div
+          id="aiAnswer"
+          class="ai-answer"
+          aria-live="polite"
+          hidden
+        ></div>
+      </section>
     </div>
-  </div>
+  </main>
 </body>
 </html>
