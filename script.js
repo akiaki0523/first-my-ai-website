@@ -1,102 +1,196 @@
-// HTMLの読み込みが終わってから処理を開始
+/*
+ * あとでCloudflare WorkersのURLに変更します。
+ *
+ * 例:
+ * https://gemini-proxy.example.workers.dev
+ */
+const API_URL =
+  "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+
 document.addEventListener("DOMContentLoaded", () => {
-    const followButton = document.getElementById("followButton");
-    const messageButton = document.getElementById("messageButton");
-    const profileCard = document.querySelector(".profile-card");
+  const followButton =
+    document.getElementById("followButton");
 
-    // 前回のフォロー状態をブラウザから読み込む
-    let isFollowing =
-        localStorage.getItem("isFollowing") === "true";
+  const messageButton =
+    document.getElementById("messageButton");
 
-    // フォローボタンの表示を更新する関数
-    function updateFollowButton() {
-        if (isFollowing) {
-            followButton.textContent = "フォロー中";
-            followButton.classList.add("is-following");
-            followButton.setAttribute("aria-pressed", "true");
-        } else {
-            followButton.textContent = "フォローする";
-            followButton.classList.remove("is-following");
-            followButton.setAttribute("aria-pressed", "false");
-        }
-    }
+  const aiInput =
+    document.getElementById("aiInput");
+
+  const askButton =
+    document.getElementById("askButton");
+
+  const aiStatus =
+    document.getElementById("aiStatus");
+
+  const aiAnswer =
+    document.getElementById("aiAnswer");
+
+  /*
+   * フォローボタン
+   */
+  let isFollowing =
+    localStorage.getItem("isFollowing") === "true";
+
+  function updateFollowButton() {
+    followButton.textContent =
+      isFollowing ? "フォロー中" : "フォローする";
+
+    followButton.classList.toggle(
+      "is-following",
+      isFollowing
+    );
+
+    followButton.setAttribute(
+      "aria-pressed",
+      String(isFollowing)
+    );
+  }
+
+  updateFollowButton();
+
+  followButton.addEventListener("click", () => {
+    isFollowing = !isFollowing;
+
+    localStorage.setItem(
+      "isFollowing",
+      String(isFollowing)
+    );
 
     updateFollowButton();
 
-    // フォローボタンを押したとき
-    followButton.addEventListener("click", () => {
-        isFollowing = !isFollowing;
+    showToast(
+      isFollowing
+        ? "フォローしました"
+        : "フォローを解除しました"
+    );
+  });
 
-        // 状態をブラウザに保存
-        localStorage.setItem("isFollowing", isFollowing);
-
-        updateFollowButton();
-
-        if (isFollowing) {
-            showToast("フォローしました！");
-        } else {
-            showToast("フォローを解除しました");
-        }
+  /*
+   * 「AIに質問」ボタンを押したら
+   * 入力欄まで移動する
+   */
+  messageButton.addEventListener("click", () => {
+    aiInput.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
     });
 
-    // メッセージボタンを押したとき
-    messageButton.addEventListener("click", () => {
-        showToast("メッセージ機能は準備中です");
-    });
+    aiInput.focus();
+  });
 
-    // マウスの位置に合わせてカードを少し傾ける
-    profileCard.addEventListener("mousemove", (event) => {
-        const cardRect = profileCard.getBoundingClientRect();
+  /*
+   * Geminiへ質問する
+   */
+  askButton.addEventListener("click", askGemini);
 
-        const mouseX = event.clientX - cardRect.left;
-        const mouseY = event.clientY - cardRect.top;
+  /*
+   * Ctrl + Enterでも送信可能
+   */
+  aiInput.addEventListener("keydown", event => {
+    if (
+      event.key === "Enter" &&
+      (event.ctrlKey || event.metaKey)
+    ) {
+      event.preventDefault();
+      askGemini();
+    }
+  });
 
-        const rotateY =
-            ((mouseX / cardRect.width) - 0.5) * 10;
+  async function askGemini() {
+    const message = aiInput.value.trim();
 
-        const rotateX =
-            ((mouseY / cardRect.height) - 0.5) * -10;
-
-        profileCard.style.transform =
-            `perspective(800px)
-             rotateX(${rotateX}deg)
-             rotateY(${rotateY}deg)
-             translateY(-5px)`;
-    });
-
-    // カードからマウスが離れたら元に戻す
-    profileCard.addEventListener("mouseleave", () => {
-        profileCard.style.transform = "";
-    });
-});
-
-// 画面下に短い通知を表示する関数
-function showToast(message) {
-    const oldToast = document.querySelector(".toast");
-
-    // すでに通知がある場合は削除
-    if (oldToast) {
-        oldToast.remove();
+    if (!message) {
+      showToast("質問を入力してください");
+      aiInput.focus();
+      return;
     }
 
-    const toast = document.createElement("div");
+    if (API_URL.includes("YOUR-WORKER")) {
+      aiAnswer.hidden = false;
+      aiAnswer.textContent =
+        "script.jsのAPI_URLをCloudflare WorkersのURLに変更してください。";
+      return;
+    }
 
-    toast.className = "toast";
-    toast.textContent = message;
+    askButton.disabled = true;
+    askButton.textContent = "考え中…";
 
-    document.body.appendChild(toast);
+    aiStatus.textContent = "Geminiが回答を作っています…";
+    aiAnswer.hidden = true;
+    aiAnswer.textContent = "";
 
-    // 少し待ってから表示
-    requestAnimationFrame(() => {
-        toast.classList.add("show");
-    });
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
 
-    // 2秒後に消す
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          message
+        })
+      });
+
+      const data = await response
+        .json()
+        .catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+          `通信エラーが発生しました（${response.status}）`
+        );
+      }
+
+      aiAnswer.textContent =
+        data.answer || "回答を取得できませんでした。";
+
+      aiAnswer.hidden = false;
+      aiStatus.textContent = "";
+    } catch (error) {
+      console.error(error);
+
+      aiAnswer.textContent =
+        `エラー：${error.message}`;
+
+      aiAnswer.hidden = false;
+      aiStatus.textContent = "";
+    } finally {
+      askButton.disabled = false;
+      askButton.textContent = "Geminiに聞く";
+    }
+  }
+});
+
+/*
+ * 画面下に短い通知を表示する
+ */
+function showToast(message) {
+  const oldToast =
+    document.querySelector(".toast");
+
+  if (oldToast) {
+    oldToast.remove();
+  }
+
+  const toast = document.createElement("div");
+
+  toast.className = "toast";
+  toast.textContent = message;
+
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.add("show");
+  });
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+
     setTimeout(() => {
-        toast.classList.remove("show");
-
-        setTimeout(() => {
-            toast.remove();
-        }, 300);
-    }, 2000);
+      toast.remove();
+    }, 300);
+  }, 2000);
 }
