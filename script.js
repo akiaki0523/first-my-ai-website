@@ -5,7 +5,7 @@
  * https://gemini-proxy.example.workers.dev
  */
 const API_URL =
-  "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+  "https://gemini-proxy.akitoiga-1429.workers.dev";
 
 document.addEventListener("DOMContentLoaded", () => {
   const followButton =
